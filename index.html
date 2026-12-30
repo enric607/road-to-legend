@@ -71,5 +71,41 @@ defend:[[95,150,115,150,155,210,120,150],[135,175,155,175,200,100,160,175],[170,
 tactical=function(m){let group=s.pos==='Defensa'?'defend':s.pos==='Mediocentro'?'build':'attack',idx=scenes[group].indexOf(sceneFor(m)),[x,y,bx,by,tx,ty,rx,ry]=layouts[group][idx],def=group==='defend';let circle=(a,b,c,n)=>'<circle cx="'+a+'" cy="'+b+'" r="11" fill="'+c+'" stroke="white" stroke-width="1.5"/><text x="'+a+'" y="'+(b+4)+'" text-anchor="middle" fill="#101925" font-size="10" font-weight="bold">'+n+'</text>';return '<svg class="tactical" viewBox="0 0 460 300" role="img" aria-label="Posiciones de la jugada '+(idx+1)+'"><rect width="460" height="300" rx="12" fill="#18563b"/><g fill="#ffffff" opacity=".045">'+[0,80,160,240,320,400].map(a=>'<rect x="'+a+'" width="40" height="300"/>').join('')+'</g><g stroke="#c6e5d0" fill="none"><rect x="15" y="15" width="430" height="270"/><path d="M230 15V285 M15 80H88V220H15 M445 80H372V220H445 M15 115H43V185H15 M445 115H417V185H445"/><circle cx="230" cy="150" r="37"/></g><path d="M'+bx+' '+by+' L'+(def?x:tx)+' '+(def?y:ty)+'" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>'+circle(tx,ty,'#55aaff','8')+circle(Math.max(30,x-75),Math.min(265,y+45),'#55aaff','6')+circle(Math.max(30,x-55),Math.max(30,y-65),'#55aaff','7')+circle(rx,ry,'#fa6868','4')+circle(def?Math.min(430,rx+55):Math.min(430,rx+25),Math.max(30,ry-55),'#fa6868','5')+circle(def?30:430,150,def?'#55aaff':'#fa6868','1')+'<circle cx="'+x+'" cy="'+y+'" r="22" fill="#b6f53c" opacity=".25"/>'+circle(x,y,'#b6f53c','T')+'<circle cx="'+bx+'" cy="'+by+'" r="5" fill="white" stroke="#111"/><text x="'+x+'" y="'+Math.max(12,y-25)+'" text-anchor="middle" fill="white" font-size="12" font-weight="bold">TÚ</text></svg><div class="legend2"><span>🟢 Tú</span><span>🔵 Compañeros</span><span>🔴 Rivales</span><span>⚪ Balón</span></div><small>Jugada '+(idx+1)+' / 9 · '+(def?'Defiendes la portería izquierda':'Atacas hacia la derecha')+'</small>'};
 const r23=render;render=function(){r23();let tag=app.querySelector('.tag');if(tag)tag.textContent='ROAD TO LEGEND / 2.2.1'};
 
+
+const diagrams={
+attack:[
+[[350,150],[285,150],[285,150],[340,110],[340,190],[430,150],'Pase entre centrales'],
+[[405,150],[405,150],[380,200],[390,95],[380,180],[420,150],'Portero adelantado'],
+[[395,210],[360,35],[360,35],[375,135],[410,110],[435,150],'Centro al segundo palo'],
+[[345,150],[345,150],[370,55],[365,125],[390,185],[435,150],'Balón en la frontal'],
+[[395,140],[405,35],[405,35],[380,180],[410,170],[435,150],'Centro raso'],
+[[280,150],[280,150],[330,45],[310,150],[390,180],[435,150],'Contraataque'],
+[[390,150],[350,45],[350,45],[380,125],[405,180],[435,150],'Centro aéreo'],
+[[395,150],[395,150],[340,175],[405,150],[385,110],[435,150],'De espaldas a portería'],
+[[405,170],[420,160],[375,100],[395,120],[390,200],[425,150],'Rechace del portero']],
+build:[
+[[190,150],[190,150],[300,100],[215,130],[215,170],[435,150],'Presión rival'],
+[[230,150],[230,150],[340,35],[260,130],[300,160],[435,150],'Desmarque por banda'],
+[[230,150],[230,150],[180,100],[280,110],[280,200],[435,150],'Posesión en el centro'],
+[[280,150],[280,150],[350,100],[250,120],[320,180],[435,150],'Entre líneas'],
+[[220,180],[220,180],[310,265],[250,160],[285,210],[435,150],'Incorporación del lateral'],
+[[230,150],[230,150],[170,210],[245,135],[215,165],[435,150],'Dos rivales presionan'],
+[[345,150],[345,150],[390,200],[370,120],[375,180],[435,150],'Rechace fuera del área'],
+[[100,150],[100,150],[160,60],[125,130],[125,175],[435,150],'Salida ante presión alta'],
+[[240,65],[240,65],[320,245],[270,110],[300,150],[435,150],'Espacio en banda']],
+defend:[
+[[95,150],[115,150],[150,210],[115,150],[170,100],[25,150],'Delantero con balón'],
+[[125,150],[145,150],[100,210],[145,150],[185,110],[25,150],'Pérdida peligrosa'],
+[[155,150],[210,150],[110,200],[210,150],[240,80],[25,150],'Contraataque rival'],
+[[90,55],[115,55],[75,110],[115,55],[140,150],[25,150],'Extremo rival'],
+[[65,150],[90,35],[100,210],[90,35],[80,165],[25,150],'Centro rival'],
+[[75,150],[25,150],[150,210],[110,140],[120,170],[25,150],'Pase del portero'],
+[[100,150],[70,150],[150,210],[140,150],[220,120],[25,150],'Pase profundo rival'],
+[[65,150],[18,18],[95,210],[18,18],[80,165],[25,150],'Córner rival'],
+[[90,150],[120,135],[70,210],[120,135],[105,180],[25,150],'Pared rival']]
+};
+tactical=function(m){let g=s.pos==='Defensa'?'defend':s.pos==='Mediocentro'?'build':'attack',i=scenes[g].indexOf(sceneFor(m)),[me,ball,ally,r1,r2,gk,label]=diagrams[g][i],def=g==='defend';let incoming=(g==='attack'&&[0,2,4,6,8].includes(i))||(def&&[4,5,6,7,8].includes(i));let target=incoming?me:def?r1:ally;let marker=(p,color,n)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="'+color+'" stroke="white" stroke-width="1.5"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#101925">'+n+'</text>';let b=ball[0]===me[0]&&ball[1]===me[1]?[ball[0]+12,ball[1]+10]:ball;let path=incoming?ball:me;return '<div class="tactical-label">'+label+'</div><svg class="tactical" viewBox="0 0 460 300" role="img" aria-label="'+label+'"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#fff"/></marker></defs><rect width="460" height="300" rx="12" fill="#18563b"/><g stroke="#c6e5d0" fill="none"><rect x="15" y="15" width="430" height="270"/><path d="M230 15V285 M15 80H88V220H15 M445 80H372V220H445 M15 115H43V185H15 M445 115H417V185H445"/><circle cx="230" cy="150" r="37"/></g>'+((incoming||!def)?'<path d="M'+path.join(' ')+' L'+target.join(' ')+'" stroke="white" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>':'')+marker(ally,'#55aaff','8')+marker(r1,'#fa6868','4')+marker(r2,'#fa6868','5')+marker(gk,def?'#55aaff':'#fa6868','1')+marker(me,'#b6f53c','T')+'<circle cx="'+b[0]+'" cy="'+b[1]+'" r="5" fill="white" stroke="#111"/><text x="'+me[0]+'" y="'+(me[1]-19)+'" text-anchor="middle" fill="white" font-size="12" font-weight="bold">TÚ</text></svg><div class="legend2"><span>🟢 Tú</span><span>🔵 Compañeros</span><span>🔴 Rivales</span><span>⚪ Balón</span></div><small>'+ (incoming?'Flecha: trayectoria prevista del balón':def?'Posiciones defensivas':'Flecha: opción de pase')+' · '+(def?'Defiendes a la izquierda':'Atacas a la derecha')+'</small>'};
+const r24=render;render=function(){r24();let tag=app.querySelector('.tag');if(tag)tag.textContent='ROAD TO LEGEND / 2.2.2'};
+
 migrate();render();if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></html>
